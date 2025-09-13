@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Porcentagem Avançada</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .switch-btn {
+            transition: all 0.3s ease;
+        }
+        .switch-btn.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .input-effect {
+            transition: box-shadow 0.3s ease;
+        }
+        .input-effect:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+        .result-animation {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center font-sans">
+    <div class="bg-white rounded-2xl shadow-2xl overflow-hidden w-full max-w-md">
+        <div class="bg-gradient-to-r from-blue-500 to-indigo-600 p-6 text-white">
+            <h1 class="text-2xl font-bold">Calculadora de Porcentagem</h1>
+            <p class="text-blue-100">Calcule valores com desconto ou encontre o valor original</p>
+        </div>
+
+        <div class="p-6">
+            <div class="flex gap-2 mb-6 bg-gray-200 rounded-full p-1">
+                <button id="discountMode" class="switch-btn flex-1 py-2 px-4 rounded-full font-medium active">
+                    Valor com Desconto
+                </button>
+                <button id="originalMode" class="switch-btn flex-1 py-2 px-4 rounded-full font-medium">
+                    Valor Original  
+                </button>
+            </div>
+
+            <!-- Modo Valor com Desconto -->
+            <div id="discountCalculator" class="space-y-4">
+                <div>
+                    <label for="originalValue" class="block text-sm font-medium text-gray-700 mb-1">Valor Original</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">R$</span>
+                        <input type="number" id="originalValue" class="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg input-effect focus:outline-none focus:border-blue-500" placeholder="100,00">
+                    </div>
+                </div>
+                <div>
+                    <label for="discountPercentage" class="block text-sm font-medium text-gray-700 mb-1">Porcentagem de Desconto</label>
+                    <div class="relative">
+                        <input type="number" id="discountPercentage" class="w-full pr-16 py-2 border border-gray-300 rounded-lg input-effect focus:outline-none focus:border-blue-500" placeholder="10%">
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500">%</span>
+                    </div>
+                </div>
+                <button id="calculateDiscount" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-lg transition duration-300">
+                    Calcular
+                </button>
+            </div>
+
+            <!-- Modo Valor Original -->
+            <div id="originalCalculator" class="space-y-4 hidden">
+                <div>
+                    <label for="finalValue" class="block text-sm font-medium text-gray-700 mb-1">Valor com Desconto</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">R$</span>
+                        <input type="number" id="finalValue" class="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg input-effect focus:outline-none focus:border-blue-500" placeholder="90,00">
+                    </div>
+                </div>
+                <div>
+                    <label for="originalPercentage" class="block text-sm font-medium text-gray-700 mb-1">Porcentagem de Desconto</label>
+                    <div class="relative">
+                        <input type="number" id="originalPercentage" class="w-full pr-16 py-2 border border-gray-300 rounded-lg input-effect focus:outline-none focus:border-blue-500" placeholder="10">
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500">%</span>
+                    </div>
+                </div>
+                <button id="calculateOriginal" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-lg transition duration-300">
+                    Calcular
+                </button>
+            </div>
+
+            <!-- Resultado -->
+            <div id="result" class="mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200 text-center hidden result-animation">
+                <h3 class="font-bold text-blue-800 text-lg mb-1">Resultado</h3>
+                <p id="resultText" class="text-xl font-semibold text-gray-800"></p>
+                <div id="details" class="text-sm text-gray-600 mt-2"></div>
+            </div>
+
+            <!-- Dicas -->
+            <div class="mt-6 text-sm text-gray-500 text-center">
+                <p>Dica: Você pode usar o teclado para navegar entre os campos</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Elementos da UI
+        const discountModeBtn = document.getElementById('discountMode');
+        const originalModeBtn = document.getElementById('originalMode');
+        const discountCalculator = document.getElementById('discountCalculator');
+        const originalCalculator = document.getElementById('originalCalculator');
+        const calculateDiscountBtn = document.getElementById('calculateDiscount');
+        const calculateOriginalBtn = document.getElementById('calculateOriginal');
+        const resultDiv = document.getElementById('result');
+        const resultText = document.getElementById('resultText');
+        const detailsDiv = document.getElementById('details');
+
+        // Alternar entre modos
+        function switchMode(mode) {
+            if (mode === 'discount') {
+                discountModeBtn.classList.add('active');
+                originalModeBtn.classList.remove('active');
+                discountCalculator.classList.remove('hidden');
+                originalCalculator.classList.add('hidden');
+            } else {
+                discountModeBtn.classList.remove('active');
+                originalModeBtn.classList.add('active');
+                discountCalculator.classList.add('hidden');
+                originalCalculator.classList.remove('hidden');
+            }
+            resultDiv.classList.add('hidden');
+        }
+
+        // Event Listeners para os botões de modo
+        discountModeBtn.addEventListener('click', () => switchMode('discount'));
+        originalModeBtn.addEventListener('click', () => switchMode('original'));
+
+        // Formatador de moeda
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            }).format(value);
+        }
+
+        // Calcular valor com desconto
+        calculateDiscountBtn.addEventListener('click', () => {
+            const originalValue = parseFloat(document.getElementById('originalValue').value);
+            const discountPercentage = parseFloat(document.getElementById('discountPercentage').value);
+
+            if (isNaN(originalValue) || isNaN(discountPercentage)) {
+                alert('Por favor, preencha todos os campos corretamente.');
+                return;
+            }
+
+            const discountAmount = originalValue * (discountPercentage / 100);
+            const finalValue = originalValue - discountAmount;
+
+            resultText.textContent = `Valor final: ${formatCurrency(finalValue)}`;
+            detailsDiv.innerHTML = `
+                Valor original: ${formatCurrency(originalValue)}<br>
+                Desconto (${discountPercentage}%): -${formatCurrency(discountAmount)}
+            `;
+            resultDiv.classList.remove('hidden');
+        });
+
+        // Calcular valor original
+        calculateOriginalBtn.addEventListener('click', () => {
+            const finalValue = parseFloat(document.getElementById('finalValue').value);
+            const discountPercentage = parseFloat(document.getElementById('originalPercentage').value);
+
+            if (isNaN(finalValue) || isNaN(discountPercentage)) {
+                alert('Por favor, preencha todos os campos corretamente.');
+                return;
+            }
+
+            const originalValue = finalValue / (1 - (discountPercentage / 100));
+            const discountAmount = originalValue - finalValue;
+
+            resultText.textContent = `Valor original: ${formatCurrency(originalValue)}`;
+            detailsDiv.innerHTML = `
+                Valor com desconto: ${formatCurrency(finalValue)}<br>
+                Desconto aplicado (${discountPercentage}%): -${formatCurrency(discountAmount)}
+            `;
+            resultDiv.classList.remove('hidden');
+        });
+
+        // Melhorar UX: Permitir calcular com Enter
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                if (!discountCalculator.classList.contains('hidden')) {
+                    calculateDiscountBtn.click();
+                } else {
+                    calculateOriginalBtn.click();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
